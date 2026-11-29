@@ -31,12 +31,6 @@ const NOTICES: Record<
   Exclude<ReportCheckPageState["kind"], "confirmed">,
   { title: string; body: string }
 > = {
-  mismatch: {
-    title: "This report can't be confirmed.",
-    body:
-      "The code does not match the laboratory's record, so the link or the printed code may " +
-      "have been altered. Ask the laboratory that issued the report.",
-  },
   not_found: {
     title: "No report matches this code.",
     body:

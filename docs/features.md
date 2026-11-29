@@ -156,14 +156,13 @@ users and patients start in one "Starting laboratory". Org admins and medtechs g
 
 ### Report check from a QR code (14zcqnty9bj)
 
-Every report the app prints carries a QR code that opens `/verify/report`, a public page:
-no sign-in. For a link that matches a stored report it shows that the report is in
-AgarthaVision's records, the laboratory, the report type, when it was generated, the fields
-examined, the eggs confirmed and each species with its LPF range, so the reader can compare
-them with the paper. An altered link says the report cannot be confirmed and shows nothing
-else; an unknown one says no report matches, and that a report made offline appears once the
-phone has synced. It names no patient and no medtech. Five failed checks from one IP within
-15 minutes are refused (`admin/0025`, `docs/map/processes/report-check.md`).
+Every report the app prints carries a QR code that opens `/verify/report?id=<report>`, a
+public page: no sign-in. For a known report it shows that the report is in AgarthaVision's
+records, the laboratory, the report type, when it was generated, the fields examined, the
+eggs confirmed and each species with its LPF range, so the reader can compare them with the
+paper. An unknown or malformed id says no report matches, and that a report made offline
+appears once the phone has synced. It names no patient and no medtech. Five failed checks
+from one IP within 15 minutes are refused (`admin/0026`, `docs/map/processes/report-check.md`).
 
 ### Invitations
 

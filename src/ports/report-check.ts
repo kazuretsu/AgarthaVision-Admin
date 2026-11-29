@@ -1,9 +1,9 @@
 import type { ReportCheckLink, ReportCheckOutcome } from "@/domain/report-check";
 
 /**
- * Checks one report's QR link against the stored record (14zcqnty9bj). Answers for exactly
- * the report the link names and returns no identity: the adapter goes through admin/0025's
- * `console_check_report`, never the service role.
+ * Looks up the report a QR link names (14zcqnty9bj). Answers for exactly that one report id
+ * and returns no identity: the adapter goes through admin/0026's `console_check_report_by_id`,
+ * never the service role.
  */
 export interface ReportCheckPort {
   checkReport(link: ReportCheckLink): Promise<ReportCheckOutcome>;

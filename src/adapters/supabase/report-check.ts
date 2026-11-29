@@ -3,9 +3,8 @@ import type { ReportCheckLink, ReportCheckOutcome } from "@/domain/report-check"
 import { ReportCheckError, type ReportCheckPort } from "@/ports/report-check";
 import { createRequestClient } from "./client";
 
-/** A row of admin/0025's `console_check_report`. */
+/** The row of admin/0026's `console_check_report_by_id`: present only for a known report. */
 interface CheckRow {
-  outcome: string;
   report_type: string | null;
   generated_at: string | null;
   laboratory_name: string | null;
@@ -17,23 +16,19 @@ interface CheckRow {
 
 /**
  * The report check over the request's own client: signed out, that is the anon key, which
- * may call only `console_check_report` (admin/0025) and can read no `reports` row itself.
+ * may call only `console_check_report_by_id` (admin/0026) and can read no `reports` row itself.
  */
 export class SupabaseReportCheckAdapter implements ReportCheckPort {
   constructor(private readonly client: SupabaseClient) {}
 
   async checkReport(link: ReportCheckLink): Promise<ReportCheckOutcome> {
-    const { data, error } = await this.client.rpc("console_check_report", {
+    const { data, error } = await this.client.rpc("console_check_report_by_id", {
       p_report_id: link.reportId,
-      p_session_id: link.sessionId,
-      p_patient_id: link.patientId,
-      p_generated_at: link.generatedAtEpochSeconds,
     });
     if (error) throw new ReportCheckError(error);
 
     const row = ((data as CheckRow[] | null) ?? [])[0];
     if (!row) return { kind: "not_found" };
-    if (row.outcome !== "confirmed") return { kind: "mismatch" };
     if (
       (row.report_type !== "session" && row.report_type !== "patient") ||
       row.generated_at === null
