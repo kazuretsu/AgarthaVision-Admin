@@ -2,6 +2,18 @@
 
 Newest first. One entry per commit that changes behavior or contract.
 
+## [fix] Check a report by its id alone
+
+`/verify/report` now finds a report from `?id=<report>` alone, the link the app's QR code
+carries (14zcqnty9bj, mobile 86d4a6jzt). The page wanted the session or patient id and the
+second the report was made as well, so every scan of a real report said no report matches.
+Any other parameter in the link is ignored, and the "may have been altered" notice is gone;
+an unknown or malformed id still says no report matches and counts toward the per-IP limit.
+**Admin migration 0026 is applied by hand,** together with this change: it adds
+`console_check_report_by_id` for `anon` and `authenticated` and drops 0025's
+`console_check_report`, which the console before this change calls
+(`docs/map/processes/report-check.md`).
+
 ## [feat] Check a report from its QR code
 
 `/verify/report` is a public page for the QR code the app prints on every session and patient
