@@ -21,9 +21,9 @@ class FailedCheck extends Error {
 
 /**
  * Checks a report's QR link for `/verify/report` (14zcqnty9bj). A malformed link is answered
- * as an unknown report without asking the database. An unknown report or an altered link
- * counts as a failed attempt for the visitor's IP; past the limit the check is refused before
- * the database is asked. A check that cannot be made says so, and is not counted.
+ * as an unknown report without asking the database. An unknown report counts as a failed
+ * attempt for the visitor's IP; past the limit the check is refused before the database is
+ * asked. A check that cannot be made says so, and is not counted.
  */
 export async function checkReportLink(
   params: SearchParams,

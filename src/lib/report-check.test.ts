@@ -14,11 +14,7 @@ vi.mock("@/adapters/registry", () => ({
   getAttemptLimit: async () => ({ countFailures, recordFailure }),
 }));
 
-const LINK = {
-  id: "3f2b8c1e-6a4d-4e2f-9b7a-1c2d3e4f5a6b",
-  session: "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
-  ts: "1795356305",
-};
+const LINK = { id: "3f2b8c1e-6a4d-4e2f-9b7a-1c2d3e4f5a6b" };
 const NONE: AttemptCounts = { email: 0, ip: 0, invitation: 0 };
 const CONFIRMED = {
   kind: "confirmed",
@@ -43,6 +39,7 @@ describe("checkReportLink (14zcqnty9bj)", () => {
   it("AC2 returns a confirmed report and records nothing", async () => {
     checkReport.mockResolvedValue(CONFIRMED);
     await expect(checkReportLink(LINK, "203.0.113.9")).resolves.toEqual(CONFIRMED);
+    expect(checkReport).toHaveBeenCalledWith({ reportId: LINK.id });
     expect(recordFailure).not.toHaveBeenCalled();
   });
 
@@ -54,12 +51,10 @@ describe("checkReportLink (14zcqnty9bj)", () => {
     expect(countFailures).not.toHaveBeenCalled();
   });
 
-  it("AC6 counts an unknown report and an altered link as failed checks for this IP", async () => {
+  it("AC6 counts an unknown report as a failed check for this IP", async () => {
     checkReport.mockResolvedValueOnce({ kind: "not_found" });
     await expect(checkReportLink(LINK, "203.0.113.9")).resolves.toEqual({ kind: "not_found" });
-    checkReport.mockResolvedValueOnce({ kind: "mismatch" });
-    await expect(checkReportLink(LINK, "203.0.113.9")).resolves.toEqual({ kind: "mismatch" });
-    expect(recordFailure).toHaveBeenCalledTimes(2);
+    expect(recordFailure).toHaveBeenCalledTimes(1);
     expect(recordFailure).toHaveBeenCalledWith(
       expect.objectContaining({
         kind: "report_check",

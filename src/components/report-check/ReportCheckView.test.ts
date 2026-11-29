@@ -45,11 +45,12 @@ describe("ReportCheckView (14zcqnty9bj)", () => {
     expect(html).toContain("This page shows no patient details.");
   });
 
-  it("AC4 says an altered link cannot be confirmed, and shows no findings", () => {
-    const html = render({ kind: "mismatch" });
-    expect(html).toContain("This report can&#x27;t be confirmed.");
-    expect(html).toContain("may have been altered");
-    expect(html).not.toContain("LPF");
+  it("AC4 never says a link was altered: the link holds only the report id", () => {
+    for (const kind of ["not_found", "too_many", "unavailable"] as const) {
+      const html = render({ kind });
+      expect(html).not.toMatch(/altered|can&#x27;t be confirmed/);
+      expect(html).not.toContain("LPF");
+    }
   });
 
   it("AC5 says no report matches, and that offline reports appear after syncing", () => {

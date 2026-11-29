@@ -11,33 +11,31 @@ const REPORT = "3f2b8c1e-6a4d-4e2f-9b7a-1c2d3e4f5a6b";
 const SESSION = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
 
 describe("parseReportCheckLink (14zcqnty9bj)", () => {
-  it("reads a session report link as the app builds it", () => {
+  it("AC2 reads the link as the app builds it: the report id alone", () => {
+    expect(parseReportCheckLink({ id: REPORT })).toEqual({ reportId: REPORT });
+  });
+
+  it("AC2 lower-cases the id", () => {
+    expect(parseReportCheckLink({ id: REPORT.toUpperCase() })).toEqual({ reportId: REPORT });
+  });
+
+  it("AC4 ignores the session, patient and ts that earlier test builds added", () => {
     expect(parseReportCheckLink({ id: REPORT, session: SESSION, ts: "1795356305" })).toEqual({
       reportId: REPORT,
-      sessionId: SESSION,
-      patientId: null,
-      generatedAtEpochSeconds: 1795356305,
+    });
+    expect(parseReportCheckLink({ id: REPORT, patient: "x", ts: "not-a-time" })).toEqual({
+      reportId: REPORT,
     });
   });
 
-  it("reads a patient report link, lower-casing the ids", () => {
-    expect(
-      parseReportCheckLink({ id: REPORT.toUpperCase(), patient: SESSION, ts: "1" }),
-    ).toMatchObject({ reportId: REPORT, sessionId: null, patientId: SESSION });
-  });
-
-  it("AC5 treats a malformed link as no link", () => {
+  it("AC5 treats a missing, malformed or repeated id as no link", () => {
     const malformed = [
       {},
-      { id: "not-a-uuid", session: SESSION, ts: "1" },
-      { id: REPORT, ts: "1" },
-      { id: REPORT, session: SESSION, patient: SESSION, ts: "1" },
-      { id: REPORT, session: "x", ts: "1" },
-      { id: REPORT, session: SESSION },
-      { id: REPORT, session: SESSION, ts: "12.5" },
-      { id: REPORT, session: SESSION, ts: "-1" },
-      { id: REPORT, session: SESSION, ts: "1234567890123" },
-      { id: [REPORT, REPORT], session: SESSION, ts: "1" },
+      { id: "" },
+      { id: "not-a-uuid" },
+      { id: `${REPORT}x` },
+      { session: SESSION, ts: "1" },
+      { id: [REPORT, REPORT] },
     ];
     for (const params of malformed) expect(parseReportCheckLink(params)).toBeNull();
   });

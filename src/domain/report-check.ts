@@ -1,19 +1,16 @@
 /**
  * Checking a report from the QR code printed on it (14zcqnty9bj). The app links each session
- * and patient PDF to `/verify/report?id=<report>&session=<session>|patient=<patient>&ts=<epoch
- * seconds>` (mobile 86d4a6jzt). Pure rules: which links are well formed, and what the page
- * shows for each answer. The database (admin/0025) decides whether a link matches a report.
+ * and patient PDF to `/verify/report?id=<report>` (mobile 86d4a6jzt): the report id alone, so
+ * the code stays small enough to scan from a screen. Pure rules: which links are well formed,
+ * and what the page shows for each answer. The database (admin/0026) finds the report.
  */
 import type { AttemptKeys } from "./attempt-limits";
 import { formatLpfRange, lpfDescriptor, type LpfDensity } from "./clinical";
 import { isUuid } from "./ids";
 
-/** A well-formed link: a report id, exactly one scope, and the second it was made. */
+/** A well-formed link: one report id, lower-cased. */
 export interface ReportCheckLink {
   reportId: string;
-  sessionId: string | null;
-  patientId: string | null;
-  generatedAtEpochSeconds: number;
 }
 
 /** What a confirmed link shows: never a patient's or medtech's identity (constraint #14). */
@@ -29,7 +26,7 @@ export interface CheckedReport {
 
 /** The database's answer, plus the two the page adds itself. */
 export type ReportCheckOutcome =
-  { kind: "confirmed"; report: CheckedReport } | { kind: "mismatch" } | { kind: "not_found" };
+  { kind: "confirmed"; report: CheckedReport } | { kind: "not_found" };
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -39,31 +36,15 @@ function single(params: SearchParams, name: string): string | null {
   return typeof value === "string" ? value : null;
 }
 
-/** A `ts` is whole epoch seconds: digits only, and no later than year 9999. */
-const EPOCH_SECONDS = /^\d{1,12}$/;
-
 /**
- * The link's parts, or null when it is malformed: no or bad id, both or neither scope, a
- * scope id or `ts` that cannot be one. A malformed link is answered like an unknown report.
+ * The link's report id, or null when it is missing, repeated or not a UUID. A malformed link
+ * is answered like an unknown report. Any other parameter is ignored: links from earlier test
+ * builds also carried `session` or `patient` and `ts`, and the stored row already holds both.
  */
 export function parseReportCheckLink(params: SearchParams): ReportCheckLink | null {
   const reportId = single(params, "id");
-  const sessionId = single(params, "session");
-  const patientId = single(params, "patient");
-  const ts = single(params, "ts");
-
   if (!isUuid(reportId)) return null;
-  if ((sessionId === null) === (patientId === null)) return null;
-  if (sessionId !== null && !isUuid(sessionId)) return null;
-  if (patientId !== null && !isUuid(patientId)) return null;
-  if (ts === null || !EPOCH_SECONDS.test(ts)) return null;
-
-  return {
-    reportId: reportId.toLowerCase(),
-    sessionId: sessionId?.toLowerCase() ?? null,
-    patientId: patientId?.toLowerCase() ?? null,
-    generatedAtEpochSeconds: Number(ts),
-  };
+  return { reportId: reportId.toLowerCase() };
 }
 
 /** One species line on the page, in the app's `0–4 LPF` wording. */
